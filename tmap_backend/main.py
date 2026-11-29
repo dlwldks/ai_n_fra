@@ -1,12 +1,17 @@
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
+import os
 import requests
 import time
 import firebase_admin
 from firebase_admin import credentials, firestore
 
 # TMAP API 키
-TMAP_API_KEY = "gvtcaFKZy01ZmlWn54hMQazLlazJ0a051IsKZCYc"
+def get_tmap_api_key() -> str:
+    key = os.environ.get("TMAP_API_KEY", "").strip()
+    if not key:
+        raise HTTPException(status_code=503, detail="TMAP API is not configured")
+    return key
 
 # Firebase Admin SDK 초기화
 cred = credentials.Certificate("t111-5d2a9-firebase-adminsdk-fbsvc-1f254349b3.json")  # 서비스 계정 JSON 경로
@@ -80,7 +85,7 @@ def walking_route(
 ):
     url = 'https://apis.openapi.sk.com/tmap/routes/pedestrian?version=1&format=json'
     headers = {
-        "appKey": TMAP_API_KEY,
+        "appKey": get_tmap_api_key(),
         "Content-Type": "application/json"
     }
     body = {
@@ -112,7 +117,7 @@ def transit_route(
     )
     headers = {
         "accept": "application/json",
-        "appKey": TMAP_API_KEY
+        "appKey": get_tmap_api_key()
     }
     res = requests.get(url, headers=headers)
     if res.status_code != 200:
