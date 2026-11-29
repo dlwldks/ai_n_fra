@@ -3,12 +3,16 @@ import 'package:http/http.dart' as http;
 
 class LLMNLGService {
   static const _apiUrl = "https://api.perplexity.ai/chat/completions";
-  static const _apiKey = "YOUR_PERPLEXITY_API_KEY"; // TO-DO : 안전하게 관리하기
+  // Archived prototype: never embed provider credentials in a mobile app.
+  static const _apiKey = '';
 
   static Future<String> generateGuidance({
     required String stepDesc,
     String? currentPos,
   }) async {
+    if (_apiKey.isEmpty) {
+      throw StateError('Archived LLM integration is disabled; use a server-side proxy before reactivation.');
+    }
     final headers = {
       "Authorization": "Bearer $_apiKey",
       "Content-Type": "application/json",
