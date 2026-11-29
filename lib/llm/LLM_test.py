@@ -1,8 +1,13 @@
+import os
 import requests
+
+api_key = os.environ.get("PERPLEXITY_API_KEY", "").strip()
+if not api_key:
+    raise RuntimeError("PERPLEXITY_API_KEY is not configured")
 
 url = "https://api.perplexity.ai/chat/completions"
 headers = {
-    "Authorization": "Bearer YOUR_PERPLEXITY_API_KEY",  # 실제 키로 교체
+    "Authorization": f"Bearer {api_key}",  # 실제 키로 교체
     "Content-Type": "application/json"
 }
 data = {
